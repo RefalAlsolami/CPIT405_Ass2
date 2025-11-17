@@ -1,39 +1,43 @@
-document.getElementById("searchBtn").addEventListener("click", searchUniversity);
+document.getElementById("searchBtn").addEventListener("click", searchCountry);
 
-function searchUniversity() {
-    const query = document.getElementById("searchInput").value.trim();
+function searchCountry() {
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
 
     if (query === "") {
-        alert("Please enter a university name first!");
+        alert("Please enter a country name!");
         return;
     }
 
-    fetch(`http://universities.hipolabs.com/search?name=${query}`)
-        .then(response => response.json())
+    fetch(`https://restcountries.com/v3.1/name/${query}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Country not found");
+            }
+            return response.json();
+        })
         .then(data => displayResults(data))
-        .catch(error => console.log("Error:", error));
+        .catch(error => {
+            document.getElementById("results").innerHTML = "<p>No results found.</p>";
+        });
 }
 
-function displayResults(universities) {
-    const resultsDiv = document.getElementById("results");
-    resultsDiv.innerHTML = ""; // clear old results
+function displayResults(countries) {
+    const results = document.getElementById("results");
+    results.innerHTML = "";
 
-    if (universities.length === 0) {
-        resultsDiv.innerHTML = "<p>No results found.</p>";
-        return;
-    }
-
-    universities.forEach(uni => {
+    countries.forEach(country => {
         const card = document.createElement("div");
         card.className = "card";
 
         card.innerHTML = `
-            <h3>${uni.name}</h3>
-            <p><strong>Country:</strong> ${uni.country}</p>
-            <p><strong>Website:</strong> <a href="${uni.web_pages[0]}" target="_blank">${uni.web_pages[0]}</a></p>
+            <img src="${country.flags.png}" alt="Flag">
+            <h3>${country.name.common}</h3>
+            <p><strong>Capital:</strong> ${country.capital ? country.capital[0] : 'N/A'}</p>
+            <p><strong>Region:</strong> ${country.region}</p>
+            <p><strong>Population:</strong> ${country.population.toLocaleString()}</p>
+            <p><strong>Map:</strong> <a href="${country.maps.googleMaps}" target="_blank">View on Google Maps</a></p>
         `;
 
-        resultsDiv.appendChild(card);
+        results.appendChild(card);
     });
 }
-
